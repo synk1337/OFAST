@@ -146,7 +146,14 @@ graph's top state machine: first person lost its weapons). The Studio shows the 
    `cargo run --release -p ofast-core --example demo_inspect -- <demo> encoders` with the last check's
    (`test-data/cs2-updates/<build>/encoders.txt`): a new encoder name stops the reader with an error by itself, a
    known one on new types is worth a look.
-6. Add the build to `CHECKED_VERSIONS` (newest first), with the fixes if something broke.
+6. **When the patch changed a map of the Premier pool** (Valve's notes, or a `maps/<map>.vpk` written that day):
+   `ofast export-map <map>`, which must end without a new warning, and
+   `cargo run --release -p ofast-core --example shader_census -- <maps…>` compared with the last check's
+   (`test-data/cs2-updates/<build>/shaders.txt`). A shader OFAST has not met is exported as a plain surface with
+   its colour texture, without a warning: CS2 1.42.0.2 (2026-12-16) gave de_inferno a sky occluder
+   (`sky_occluder.vfx`, a tool surface CS2 draws as sky), which came out as the editor's purple
+   "OCCLUDE TO SKYBOX" sign above the roofs ([material.md](formats/material.md#other-rules)).
+7. Add the build to `CHECKED_VERSIONS` (newest first), with the fixes if something broke.
 
 CS2 1.41.9.7 (2026-11-11) was marked checked on steps 1 – 4 alone and was not: its demos store one-byte fields
 with a new encoder, `fixed8` ([demo.md](formats/demo.md#field-decoders)), which OFAST 1.0.12 and earlier read as the

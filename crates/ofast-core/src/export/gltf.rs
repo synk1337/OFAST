@@ -798,6 +798,11 @@ impl MaterialInfo {
         self.ints.get(name).is_some_and(|v| *v != 0)
     }
 
+    /// A material whose geometry is not exported: its shader is one of [`SKIPPED_SHADERS`].
+    fn is_skipped(&self) -> bool {
+        SKIPPED_SHADERS.contains(&self.shader.as_str())
+    }
+
     /// A two-layer material whose second layer is painted per vertex: a [`VERTEX_BLEND_SHADERS`] shader with a
     /// `g_tLayer2Color`. `csgo_simple_3layer_parallax` (de_inferno's fake room windows) also has a
     /// `g_tLayer2Color`, but its layers are depths behind the glass, not painted blends.
@@ -944,9 +949,20 @@ const SOURCE_TO_GLTF_ROTATION: [f32; 4] = [
     std::f32::consts::FRAC_1_SQRT_2,
 ];
 
-/// Shaders whose geometry is not exported: `csgo_effects` draws additive dust / light-shaft cards that would show
-/// up as opaque white sheets in a plain PBR material (they come back as Unreal effects later).
-const SKIPPED_SHADERS: &[&str] = &["csgo_effects.vfx"];
+/// Shaders whose geometry is not exported ([`MaterialInfo::is_skipped`]):
+///
+/// - `csgo_effects` draws additive dust / light-shaft cards that would show up as opaque white sheets in a plain PBR
+///   material (they come back as Unreal effects later);
+/// - `sky_occluder` is the shader of Hammer's `materials/tools/toolsskybox_occluder.vmat`, a tool material that is
+///   in the game files (unlike the others, which [`GltfWriter::material_info`] finds missing): its
+///   attributes are `tools.toolsmaterial`, `mapbuilder.visblocker` and `mapbuilder.nonsolid`, and its colour texture
+///   is the editor's purple "OCCLUDE TO SKYBOX" sign. CS2 never shows that texture: the surface is there to hide
+///   what is behind it, and the sky is seen in its place (views in CS2 from both sides, 2026-12-17: roofs and sky,
+///   no sign). First on a map with CS2 1.42.0.2 (2026-12-16, "Adjusted map visibility to prevent disappearing
+///   geometry"): de_inferno's world got one above the roofs, 416 by 240 inches at y = 1472, which OFAST exported
+///   as a purple sign in the sky. Left out, Unreal shows the geometry behind it, as it did on the map before that
+///   patch.
+const SKIPPED_SHADERS: &[&str] = &["csgo_effects.vfx", "sky_occluder.vfx"];
 
 /// Shaders CS2 draws without lighting: their pixel shaders (decompiled in GameTracking-CS2) read no light, only
 /// colour × tint and fog. Their materials get glTF's `KHR_materials_unlit`, which Unreal's Interchange imports with
@@ -1358,7 +1374,7 @@ impl<'c> GltfWriter<'c> {
         for draw in draws {
             if !draw.material.is_empty()
                 && let Some(info) = self.material_info(&draw.material)
-                && SKIPPED_SHADERS.contains(&info.shader.as_str())
+                && info.is_skipped()
             {
                 continue;
             }
@@ -4431,6 +4447,27 @@ mod tests {
         let pane = Image::new(2, 1, vec![0, 0, 0, 0, 0, 0, 0, 255]);
         assert!((glass_opacity(&pane, [0.3, 1.0], 1.0) - 0.65).abs() < 1e-6);
         assert!((glass_opacity(&pane, [0.0, 1.0], 0.5) - 0.25).abs() < 1e-3);
+    }
+
+    #[test]
+    fn effect_cards_and_sky_occluders_are_left_out() {
+        let material = |shader: &str| MaterialInfo {
+            shader: shader.into(),
+            ..Default::default()
+        };
+        assert!(material("csgo_effects.vfx").is_skipped());
+        // de_inferno since CS2 1.42.0.2: Hammer's "OCCLUDE TO SKYBOX" tool surface, which CS2 draws as sky.
+        assert!(material("sky_occluder.vfx").is_skipped());
+        // The sky itself and the surfaces of a map are exported.
+        for shader in [
+            "sky.vfx",
+            "csgo_environment.vfx",
+            "csgo_complex.vfx",
+            "csgo_unlitgeneric.vfx",
+            "csgo_static_overlay.vfx",
+        ] {
+            assert!(!material(shader).is_skipped(), "{shader}");
+        }
     }
 
     #[test]
