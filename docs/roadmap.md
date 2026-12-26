@@ -714,6 +714,11 @@ polish (2026-10-26). That pass includes the effects rework and the installer:
   map's export (its objects, then its textures) and by Unreal's scripts (their `progress` lines); the user's sound
   (`apps/studio/src/sounds/done.mp3`) plays when a sending, a camera update or a render ends, and the taskbar button
   flashes if the window is behind others.
+- [x] **Freeing disk space** (the user's ask, 2026-12-26): the Studio's **Storage** page lists all that takes space
+  (maps and rounds in Unreal, renders, demos, temporary files), biggest first, and deletes what the user ticks after
+  saying what is lost ([user guide](user-guide/README.md#freeing-disk-space)). What belongs to a round, which textures
+  only it uses and whether it still plays come from the Unreal packages' headers, read without Unreal
+  (`apps/studio/src-tauri/src/storage.rs`).
 - [x] **Smokes, depth of field, field of view, molotovs** (the user's list after watching round 14 of FaZe vs Falcons
   on de_anubis in Unreal, 2026-11-03; checked against CS2 playing the same demo through m0NESY's and Twistzz's eyes):
   smokes no longer see-through (drawn from 1 % of full, opaque 4 % above, the noise scaling the density instead of

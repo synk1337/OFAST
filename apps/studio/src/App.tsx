@@ -21,7 +21,9 @@ import {
 import { DemoPage } from "./DemoPage";
 import { Logo } from "./Logo";
 import { jobEnded } from "./notify";
+import { size } from "./names";
 import { SendBar, SendJob } from "./SendBar";
+import { StoragePage } from "./StoragePage";
 import { UpdateBar } from "./UpdateBar";
 
 /** How often the demo folder is checked for new or changed demos, ms. */
@@ -35,6 +37,8 @@ export function App() {
   const [demos, setDemos] = useState<DemoEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [opened, setOpened] = useState<DemoEntry | null>(null);
+  // The Storage page is open, over the demos or a demo's page.
+  const [storage, setStorage] = useState(false);
   // The round on its way to Unreal or being rendered (one at a time: one Unreal), kept while the user browses. Each
   // job gets its own bar.
   const [job, setJob] = useState<SendJob | null>(null);
@@ -141,10 +145,32 @@ export function App() {
         <Logo />
         <span className="subtitle">Studio</span>
         {studio && <span className="app-version">{studio}</span>}
+        <button
+          className={storage ? "on" : undefined}
+          onClick={() => setStorage(!storage)}
+          title="What OFAST takes on your disk, and freeing it"
+        >
+          Storage
+        </button>
       </header>
       <UpdateBar busy={busy} />
-      {opened ? (
+      {storage && (
         <main className="content">
+          <StoragePage
+            demos={folder}
+            busy={busy}
+            onBack={() => setStorage(false)}
+            onDeleted={(paths) => {
+              // The rounds in Unreal are looked up again, and a demo that is gone has no page to go back to.
+              setVersion((v) => v + 1);
+              if (opened && paths.includes(opened.path)) setOpened(null);
+            }}
+          />
+        </main>
+      )}
+      {/* Kept under the Storage page, hidden: a demo's page stays as the user left it. */}
+      {opened ? (
+        <main className="content" hidden={storage}>
           <DemoPage
             demo={opened}
             onBack={() => setOpened(null)}
@@ -159,7 +185,7 @@ export function App() {
           />
         </main>
       ) : (
-        <main className="content">
+        <main className="content" hidden={storage}>
           <Setup env={env} />
           {error && <p className="error">{error}</p>}
           <section className="panel">
@@ -267,10 +293,4 @@ function DemoList({ demos, onOpen }: { demos: DemoEntry[] | null; onOpen: (demo:
       </tbody>
     </table>
   );
-}
-
-/** A file size for people: "312 MB", "0.4 MB". */
-function size(bytes: number): string {
-  const mb = bytes / 1e6;
-  return `${mb < 10 ? mb.toFixed(1) : mb.toFixed(0)} MB`;
 }

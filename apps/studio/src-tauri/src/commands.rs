@@ -232,7 +232,7 @@ fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
 
 /// A path for the UI, without the `\\?\` prefix Windows gives canonical paths (`\\?\UNC\server\share` becomes
 /// `\\server\share`).
-fn display(path: &Path) -> String {
+pub(crate) fn display(path: &Path) -> String {
     let text = path.display().to_string();
     if let Some(share) = text.strip_prefix(r"\\?\UNC\") {
         return format!(r"\\{share}");
@@ -304,7 +304,7 @@ fn folder_stamp(folder: &str) -> Result<String, String> {
 }
 
 /// The demo files (`.dem`) in `folder`, with their metadata.
-fn demo_files(folder: &str) -> Result<Vec<(PathBuf, std::fs::Metadata)>, String> {
+pub(crate) fn demo_files(folder: &str) -> Result<Vec<(PathBuf, std::fs::Metadata)>, String> {
     let entries = std::fs::read_dir(folder).map_err(|e| format!("{folder}: {e}"))?;
     Ok(entries
         .filter_map(Result::ok)
@@ -318,7 +318,7 @@ fn demo_files(folder: &str) -> Result<Vec<(PathBuf, std::fs::Metadata)>, String>
 }
 
 /// When the file of `meta` was last written, seconds since 1970 (0 if unknown).
-fn modified(meta: &std::fs::Metadata) -> u64 {
+pub(crate) fn modified(meta: &std::fs::Metadata) -> u64 {
     meta.modified()
         .ok()
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())

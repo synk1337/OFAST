@@ -302,11 +302,13 @@ pub struct Sent {
 }
 
 /// One sending (or render) at a time: two editors on one project would trip over each other.
+/// Deleting files ([`crate::storage`]) waits for its turn too.
 #[derive(Debug, Default)]
-pub struct Sending(AsyncMutex<()>);
+pub struct Sending(pub(crate) AsyncMutex<()>);
 
 /// Why a sending or a render cannot start: another one runs.
-const BUSY: &str = "Unreal is busy with another round (sent or rendered): wait for it to finish.";
+pub(crate) const BUSY: &str =
+    "Unreal is busy with another round (sent or rendered): wait for it to finish.";
 
 /// The presets of `tools/unreal/render_round.py`, the picture's size (listed there, and in the UI's `names.ts`, too):
 /// name, width, height.
@@ -343,11 +345,11 @@ pub async fn send_to_unreal(
 
 /// The map's looks a round can be built in (`tools/unreal/import_map.py`'s styles): CS2's own, in the level named
 /// after the map, or lit physically with an ambiance, in `<map>_realistic`.
-const LOOKS: [&str; 2] = [STANDARD, "realistic"];
+pub(crate) const LOOKS: [&str; 2] = [STANDARD, "realistic"];
 const STANDARD: &str = "standard";
 
 /// The level of `map` in `look`.
-fn level_name(map: &str, look: &str) -> String {
+pub(crate) fn level_name(map: &str, look: &str) -> String {
     if look == STANDARD {
         map.to_owned()
     } else {
@@ -362,10 +364,10 @@ fn level_name(map: &str, look: &str) -> String {
 const MAP_VERSION: &str = "2";
 
 /// Where each level's map version is kept once its import finished (a file named after the level, in the project).
-const IMPORTED: &str = r"Saved\OFAST\imported";
+pub(crate) const IMPORTED: &str = r"Saved\OFAST\imported";
 
 /// The level's file `level_name`, in the project.
-fn level_file(level_name: &str) -> PathBuf {
+pub(crate) fn level_file(level_name: &str) -> PathBuf {
     Path::new(r"Content\OFAST\Maps").join(format!("{level_name}.umap"))
 }
 
@@ -465,8 +467,13 @@ fn frame_bytes(width: u32, height: u32, output: &str, layer: bool) -> u64 {
 }
 
 /// The free space (bytes) on the disk of `dir` for this user, if Windows says.
-#[cfg(windows)]
 fn free_bytes(dir: &Path) -> Option<u64> {
+    disk_space(dir).map(|(free, _)| free)
+}
+
+/// The free space for this user and the size (bytes) of the disk of `dir`, if Windows says.
+#[cfg(windows)]
+pub(crate) fn disk_space(dir: &Path) -> Option<(u64, u64)> {
     use std::os::windows::ffi::OsStrExt;
     #[link(name = "kernel32")]
     unsafe extern "system" {
@@ -478,22 +485,16 @@ fn free_bytes(dir: &Path) -> Option<u64> {
         ) -> i32;
     }
     let wide: Vec<u16> = dir.as_os_str().encode_wide().chain(Some(0)).collect();
-    let mut free = 0u64;
-    // SAFETY: `wide` is a NUL-terminated path that outlives the call; `free` is a valid u64 and the other two
-    // outputs may be null (GetDiskFreeSpaceExW's documentation).
-    let ok = unsafe {
-        GetDiskFreeSpaceExW(
-            wide.as_ptr(),
-            &mut free,
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
-        )
-    };
-    (ok != 0).then_some(free)
+    let (mut free, mut total) = (0u64, 0u64);
+    // SAFETY: `wide` is a NUL-terminated path that outlives the call; `free` and `total` are valid u64s and the
+    // last output may be null (GetDiskFreeSpaceExW's documentation).
+    let ok =
+        unsafe { GetDiskFreeSpaceExW(wide.as_ptr(), &mut free, &mut total, std::ptr::null_mut()) };
+    (ok != 0).then_some((free, total))
 }
 
 #[cfg(not(windows))]
-fn free_bytes(_dir: &Path) -> Option<u64> {
+pub(crate) fn disk_space(_dir: &Path) -> Option<(u64, u64)> {
     None
 }
 
@@ -576,18 +577,23 @@ pub async fn open_render_folder(folder: String, app: AppHandle) -> Result<(), St
         {
             return Err(format!("{} is not a render's folder.", folder.display()));
         }
-        let system = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
-        Command::new(Path::new(&system).join("explorer.exe"))
-            .arg(&folder)
-            .spawn()
-            .map(drop)
-            .map_err(|e| format!("Explorer did not start: {e}"))
+        explore(&folder)
     })
     .await?
 }
 
+/// Shows a folder in Windows' Explorer.
+pub(crate) fn explore(folder: &Path) -> Result<(), String> {
+    let system = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+    Command::new(Path::new(&system).join("explorer.exe"))
+        .arg(folder)
+        .spawn()
+        .map(drop)
+        .map_err(|e| format!("Explorer did not start: {e}"))
+}
+
 /// Where renders go: `OFAST` in the user's Videos folder, a folder per render in it.
-fn renders_dir(app: &AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn renders_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let videos = app.path().video_dir().map_err(|e| e.to_string())?;
     Ok(videos.join("OFAST"))
 }
@@ -720,7 +726,7 @@ pub async fn sent_rounds(path: String) -> Result<Vec<u32>, String> {
 }
 
 /// Where the rounds' sequences are, in the project's folder.
-const REPLAYS: &str = r"Content\OFAST\Replays";
+pub(crate) const REPLAYS: &str = r"Content\OFAST\Replays";
 
 /// A demo path's file name without its extension.
 fn stem(path: &str) -> &str {

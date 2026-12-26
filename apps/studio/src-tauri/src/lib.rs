@@ -4,9 +4,11 @@
 //! `ofast-core`, as the CLI does. What it does so far: finds CS2, Unreal Engine 5.8 and OFAST's Unreal project
 //! ([`commands::environment`]), lists the demos in CS2's replays folder ([`commands::list_demos`], again when they
 //! change: [`commands::demos_stamp`]) and sums a demo
-//! up — rounds, scores, kill feed, highlights ([`commands::summarize_demo`]).
+//! up — rounds, scores, kill feed, highlights ([`commands::summarize_demo`]). [`unreal`] sends rounds to Unreal and
+//! renders them; [`storage`] shows what all that takes on the disk and deletes what the user picks.
 
 pub mod commands;
+pub mod storage;
 pub mod unreal;
 
 /// Starts the app: the window, its plugins (the native file dialog; the updater, which reads the latest release's
@@ -20,6 +22,7 @@ pub fn run() {
         .manage(commands::Summaries::default())
         .manage(commands::Radars::default())
         .manage(unreal::Sending::default())
+        .manage(storage::Listed::default())
         .invoke_handler(tauri::generate_handler![
             commands::environment,
             commands::list_demos,
@@ -33,6 +36,10 @@ pub fn run() {
             unreal::open_in_unreal,
             unreal::render_round,
             unreal::open_render_folder,
+            storage::storage_report,
+            storage::unreal_caches,
+            storage::delete_storage,
+            storage::open_storage_item,
         ])
         .build(tauri::generate_context!())
         .expect("OFAST Studio failed to start")

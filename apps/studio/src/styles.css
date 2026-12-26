@@ -64,6 +64,10 @@ body {
   gap: 16px;
 }
 
+.content[hidden] {
+  display: none;
+}
+
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -673,6 +677,331 @@ input.fps {
 
 input.fps.invalid {
   border-color: var(--bad);
+}
+
+/* The Storage page (StoragePage.tsx). The parts' colours go in the bar's order: neighbours stay apart for colour-blind
+   eyes too (checked on --panel). */
+.top button {
+  margin-left: auto;
+  align-self: center;
+}
+
+.top button.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.storage-page {
+  --map: #338ced;
+  --round: #e76624;
+  --render: #00a888;
+  --demo: #d28e05;
+  --temporary: #e24d8b;
+  --kept: #5d646d;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.storage-refresh {
+  margin-left: auto;
+}
+
+.storage-total {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.storage-figure {
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.storage-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin: 10px 0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.storage-bar > div {
+  flex-basis: 0;
+  min-width: 3px;
+}
+
+.storage-bar .storage-part {
+  height: 100%;
+}
+
+.storage-part {
+  display: block;
+}
+
+.storage-part.map,
+.storage-key.map {
+  background: var(--map);
+}
+
+.storage-part.round,
+.storage-key.round {
+  background: var(--round);
+}
+
+.storage-part.render,
+.storage-key.render {
+  background: var(--render);
+}
+
+.storage-part.demo,
+.storage-key.demo {
+  background: var(--demo);
+}
+
+.storage-part.temporary,
+.storage-key.temporary {
+  background: var(--temporary);
+}
+
+.storage-part.kept,
+.storage-key.kept {
+  background: var(--kept);
+}
+
+.faded {
+  opacity: 0.35;
+}
+
+.storage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.storage-key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+
+.storage-unused {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: inset 3px 0 var(--ok);
+}
+
+.storage-unused span {
+  flex: 1;
+}
+
+.storage-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.storage-group {
+  padding: 8px 14px;
+}
+
+.storage-group-head,
+.storage-row {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+}
+
+.storage-group-head {
+  grid-template-columns: 16px 1fr auto;
+}
+
+.storage-row {
+  grid-template-columns: 16px minmax(0, 1fr) 84px 120px 64px 76px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* A row that is only a line of text. */
+.storage-row.muted {
+  display: block;
+  padding-left: 26px;
+}
+
+.storage-group-head + * {
+  margin-top: 6px;
+}
+
+.storage-page input[type="checkbox"] {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.storage-fold {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+.storage-fold h3 {
+  margin: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.storage-arrow {
+  width: 12px;
+  color: var(--muted);
+}
+
+.storage-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+/* A map's rounds stand under it. */
+.storage-family .storage-row.round > .storage-name,
+.storage-family .storage-row.round > input {
+  transform: translateX(18px);
+}
+
+.storage-row.picked {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.storage-name {
+  overflow-wrap: anywhere;
+}
+
+.storage-note {
+  font-size: 12px;
+}
+
+.storage-warning {
+  color: var(--accent);
+}
+
+.badge.plays {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.storage-track .storage-part {
+  height: 6px;
+  min-width: 2px;
+  border-radius: 0 3px 3px 0;
+}
+
+/* Kept at the bottom of the page, whatever is scrolled. */
+.storage-actions {
+  position: sticky;
+  bottom: -16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -16px -16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.storage-actions > span:first-child {
+  flex: 1;
+}
+
+button.danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--bad);
+  color: #1a1a1a;
+}
+
+.storage-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.storage-outcome > div {
+  flex: 1;
+}
+
+.storage-outcome.done {
+  box-shadow: inset 3px 0 var(--ok);
+}
+
+.storage-outcome.failed {
+  box-shadow: inset 3px 0 var(--bad);
+}
+
+.storage-outcome ul {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+dialog.confirm {
+  width: min(560px, 90vw);
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+dialog.confirm::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.confirm h3 {
+  margin: 0 0 10px;
+}
+
+.confirm-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 46vh;
+  overflow: auto;
+}
+
+.confirm-part {
+  display: flex;
+  align-items: baseline;
+}
+
+.confirm-part .num {
+  margin-left: auto;
+  padding-right: 8px;
+}
+
+.confirm-parts ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 /* A newer Studio on GitHub (UpdateBar.tsx), under the header. */

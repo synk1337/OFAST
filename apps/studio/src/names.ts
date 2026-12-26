@@ -138,6 +138,17 @@ export function clock(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
+/** A size on the disk for people, counted as Windows' Explorer does (1 GB = 1024 MB): "1.8 TB", "4.9 GB", "312 MB",
+ * "0.4 MB". */
+export function size(bytes: number): string {
+  const mb = bytes / 1024 ** 2;
+  if (mb >= 1024 ** 2) return `${rounded(mb / 1024 ** 2)} TB`;
+  if (mb >= 1024) return `${rounded(mb / 1024)} GB`;
+  return mb >= 0.05 ? `${rounded(mb)} MB` : `${Math.ceil(bytes / 1024)} KB`;
+}
+
+const rounded = (n: number) => n.toFixed(n < 10 ? 1 : 0);
+
 /** How a round ended, for people: "FURIA won: bomb defused", "Draw", "Not finished in this demo". */
 export function outcome(round: RoundSummary, winnerName: string): string {
   if (round.decided_tick === null) return "Not finished in this demo";

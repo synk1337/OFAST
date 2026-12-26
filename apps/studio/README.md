@@ -27,6 +27,9 @@ What it does so far:
   the sequence in Sequencer)
 - Renders a round already there ("Render": Movie Render Queue, a preset, at a frame rate, with motion blur or sharp,
   around the kills or the whole round, into `Videos\OFAST`; `docs/formats/render.md`)
+- Shows what all that takes on the disk ("Storage": maps and rounds in Unreal, renders, demos, temporary files) and
+  deletes what the user picks, after a confirmation. Which files are a round's, which textures only it uses and which
+  rounds still play are read from the Unreal packages' headers, without starting Unreal (`storage.rs`)
 
 How to use it, for beginners: [docs/user-guide](../../docs/user-guide/README.md).
 
@@ -65,9 +68,9 @@ install they do not list, set `OFAST_CS2_DIR` or `OFAST_UE_DIR` to its folder.
 ## Layout
 
 - `src/`: the web UI (`App.tsx`: setup and demo list; `DemoPage.tsx`: a demo's page; `RadarView.tsx`: the 2D
-  replay; `SendBar.tsx`: "Send to Unreal" and "Render" while they run; `names.ts`: weapons and highlights as people
-  say them; `api.ts` types the commands)
+  replay; `SendBar.tsx`: "Send to Unreal" and "Render" while they run; `StoragePage.tsx`: what takes space, and
+  deleting it; `names.ts`: weapons and highlights as people say them; `api.ts` types the commands)
 - `src-tauri/`: the Rust side (`commands.rs`: setup, demos, summaries, radar; `unreal.rs`: sending a round to
-  Unreal, rendering it and opening it), its configuration (`tauri.conf.json`), its permissions (`capabilities/`) and icons
+  Unreal, rendering it and opening it; `storage.rs`: the Storage page), its configuration (`tauri.conf.json`), its permissions (`capabilities/`) and icons
   (`icons/source.png`, the 1024-pixel source image; the rest are made from it with `npx tauri icon`, keeping only
   the files `tauri.conf.json` lists plus `icon.icns` and `icon.png`)

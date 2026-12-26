@@ -270,5 +270,48 @@ export const renderRound = (path: string, round: number, options: RenderOptions)
 /** The frame rates a render may ask for (`src-tauri/src/unreal.rs`, FPS_RANGE). */
 export const FPS_RANGE: [number, number] = [10, 1000];
 export const openRenderFolder = (folder: string) => invoke<void>("open_render_folder", { folder });
+
+// The Storage page (`storage.rs`): what OFAST takes on the disk, and deleting it.
+
+export type StorageKind = "map" | "round" | "render" | "demo" | "temporary" | "kept" | "elsewhere";
+
+/** One thing that takes space. */
+export interface StorageItem {
+  id: string;
+  kind: StorageKind;
+  name: string;
+  /** What it is for, when its name does not say. */
+  note: string;
+  path: string;
+  /** What deleting it frees. */
+  bytes: number;
+  /** Seconds since 1970 (0: unknown). */
+  modified: number;
+  /** A round's map: deleting the map deletes its rounds. */
+  parent: string | null;
+  /** A round that no longer plays: another one took its place on the map. */
+  replaced: boolean;
+  /** Nothing is lost by deleting it. */
+  unused: boolean;
+  /** The user's own Unreal assets that use it. */
+  used_by: string[];
+}
+
+export interface StorageReport {
+  items: StorageItem[];
+  /** The disks it is on: "C:", bytes. */
+  disks: { name: string; free: number; total: number }[];
+}
+
+/** Everything that takes space, `demos` being the folder of the demo list. Takes a few seconds. */
+export const storageReport = (demos: string | null) => invoke<StorageReport>("storage_report", { demos });
+/** Unreal's own caches, for all of the user's projects (kind "elsewhere"); slower than the report. */
+export const unrealCaches = () => invoke<StorageItem | null>("unreal_caches");
+/** Deletes items for good, a map's rounds with it. */
+export const deleteStorage = (ids: string[], demos: string | null) =>
+  invoke<{ freed: number; errors: string[] }>("delete_storage", { ids, demos });
+/** Shows an item of the last report in Windows' Explorer. */
+export const openStorageItem = (id: string) => invoke<void>("open_storage_item", { id });
+
 export const onSendProgress = (handler: (progress: SendProgress) => void) =>
   listen<SendProgress>("unreal-progress", (event) => handler(event.payload));

@@ -368,6 +368,35 @@ in the level (its sequence stays, but no longer plays them: **Render** on such a
 send it again). If something goes wrong, the bar says what and where
 Unreal's own log is; a map whose first import did not finish is imported again the next time.
 
+## Freeing disk space
+
+**Storage**, at the top right of the Studio, shows everything OFAST takes on your disk, biggest first: how much in all,
+how much is free, and each thing with its size, date and a link to its folder.
+
+- **Maps and rounds in Unreal**: each map with its rounds under it. A map holds one round at a time, the last one you
+  sent: the older ones are marked **no longer plays**. They only take space, until you send them again.
+- **Renders**: your videos and images in `Videos\OFAST`.
+- **Temporary files**: exports on their way to Unreal, what deleted rounds left behind, Unreal's logs and automatic
+  backups.
+- **Demos**: the ones of the folder the Studio lists (CS2's replays).
+- **Not deleted here**: what OFAST needs to work, and Unreal's own caches, which all your Unreal projects share (they
+  are measured when you open this group: up to half a minute).
+
+Tick what you want to delete, then **Delete…**: the Studio says what you would lose, and deletes nothing until you
+confirm. It does not go to the Recycle Bin (its space would stay taken), so it cannot be undone. **Select them**, in the
+green line, ticks at once everything you lose nothing by deleting: the rounds that no longer play and the files OFAST
+makes again.
+
+| You delete | What it means |
+|---|---|
+| a map | Its rounds go with it. The next round you send on it imports it again, which takes several minutes; the look you set for it comes back |
+| a round | Send it again to open or render it. What you changed by hand in its sequence is lost; the cameras you made in the Cameras panel come back |
+| a render | Only a new render brings it back, from the round in Unreal |
+| a demo | CS2 may no longer offer it for download. Its rounds already in Unreal stay |
+
+Close OFAST's project in Unreal first (another project can stay open), and wait for a round being sent or rendered to
+finish. If you use some of it in an Unreal scene of your own, the Studio says which of your assets would miss it.
+
 ## Where things are kept
 
 - The Studio's cache (summaries of demos read, radar images) and its exports while a round is being sent (a map can
@@ -375,13 +404,13 @@ Unreal's own log is; a map whose first import did not finish is imported again t
   folder is safe: the Studio makes them again when needed.
 - What is imported into Unreal is in the project's `Content/OFAST` (`%LOCALAPPDATA%\OFAST\Unreal\Content\OFAST`,
   or `unreal/Sandbox/Content/OFAST` from the source code): each map once, and each round sent with its players'
-  looks (their textures shared). `Replays` can be emptied from Unreal's Content Browser when it grows.
+  looks (their textures shared). When it grows, delete maps and rounds from the Studio's **Storage** page (above).
 - The panels' settings are in the project's `Saved/OFAST`: `Looks` (each map's look), `Cinematics` (each round's
   points and focus keys), `Viewmodel.json` (the gun in first person) and `Viewmodels` (each round's data for it).
 - Renders are in `Videos\OFAST`, a folder per render, and they are big as images: 720p about 5 MB a frame, 1080p
   about 12 MB (a 20-second highlight, 1200 frames: about 14 GB), 2K about 16 MB, 4K about 35 MB (a minute of 4K is
   over 100 GB); the players layer more than doubles it. As ProRes video, about a tenth of that. The bar warns when a
-  render will not fit on the disk. Delete the folders you no longer need.
+  render will not fit on the disk. Delete the ones you no longer need from the **Storage** page.
 
 Everything OFAST makes comes from your own CS2 install and is for your own videos: never share the exported files
 (they are Valve's content).
